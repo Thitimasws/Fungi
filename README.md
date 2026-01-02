@@ -13,6 +13,8 @@ Install following tools in your conda environment
 (conda install --yes -c conda-forge -c bioconda medaka==2.0.1 openblas==0.3.3 spoa racon minimap2  samtools
 pip install NGSpeciesID)
 
+ - Nucleotide BLAST version 2.12.0+ (conda install bioconda::blast)
+
 # Requirement database
 - RefSeq: NCBI Reference Sequence Database
 
