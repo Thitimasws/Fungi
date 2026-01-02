@@ -1,0 +1,37 @@
+#!/bin/sh
+#############################################
+# Add your conda env path
+export PATH="/your/conda/env/path/bin/:$PATH"
+
+#Reference database directory
+BLAST_DB="/your/path/database"
+
+# Add your input directory with fastq files
+FASTQ_DIR="/your/path/fungi.fastq"
+
+# Create your output directories
+OUT_NGSPECIESID="/your/path/NGSpeciesID/output"
+OUT_BLAST="/your/path/BLAST/output"
+mkdir -p "$OUT_NGSPECIESID"
+mkdir -p "$OUT_BLAST"
+
+# Step 1: Consensus generation with NGSpeciesID + Medaka
+NGSpeciesID --ont --consensus --medaka --t 24 --fastq "$FASTQ_DIR" --outfolder "$OUT_NGSPECIESID"
+
+# Step 2: BLASTn against reference database
+for i in "$OUT_NGSPECIESID"/medaka_cl_id_*/; do        
+				consensus_fasta="${i}consensus.fasta"                
+				if [[ -f "$consensus_fasta" ]]; then            
+				cl_id_name=$(basename "$i")            
+				blast_output="$OUT_BLAST/${sample_name}_${cl_id_name}.blast.tsv"            
+				blastn -query "$consensus_fasta" \                   
+							-db "$blast_db" \                   
+							-out "$blast_output" \                   
+							-outfmt "6 qseqid sseqid pident length mismatch evalue bitscore sscinames" \            
+						  -num_threads 24 \                   
+							-max_target_seqs 1        
+				fi    
+			done
+      echo "Sample $sample_name completed."
+		done
+    echo "All samples processed successfully."
